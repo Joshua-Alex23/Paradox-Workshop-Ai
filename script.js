@@ -3,6 +3,7 @@ const STORAGE_KEY = "personal-expense-tracker-expenses";
 const form = document.querySelector("#expenseForm");
 const amountInput = document.querySelector("#amount");
 const descriptionInput = document.querySelector("#description");
+const categoryInput = document.querySelector("#category");
 const dateInput = document.querySelector("#date");
 const formError = document.querySelector("#formError");
 const expenseRows = document.querySelector("#expenseRows");
@@ -13,6 +14,19 @@ const yearFilter = document.querySelector("#yearFilter");
 const grandTotal = document.querySelector("#grandTotal");
 const monthTotal = document.querySelector("#monthTotal");
 const yearTotal = document.querySelector("#yearTotal");
+const categoryTotals = document.querySelector("#categoryTotals");
+
+const categories = [
+  "Food",
+  "Transport",
+  "Bills",
+  "Shopping",
+  "Health",
+  "Entertainment",
+  "Education",
+  "Travel",
+  "Other",
+];
 
 const monthNames = [
   "January",
@@ -62,6 +76,7 @@ function loadExpenses() {
         id: String(expense.id || createId()),
         amount: Number(expense.amount),
         description: expense.description.trim(),
+        category: normalizeCategory(expense.category),
         date: expense.date,
       }));
   } catch {
@@ -121,6 +136,21 @@ function sumExpenses(items) {
   return items.reduce((total, expense) => total + expense.amount, 0);
 }
 
+function normalizeCategory(value) {
+  if (typeof value !== "string") {
+    return "Other";
+  }
+
+  const category = value.trim();
+  return categories.includes(category) ? category : "Other";
+}
+
+function renderCategoryOptions() {
+  categoryInput.innerHTML = categories
+    .map((category) => `<option value="${category}">${category}</option>`)
+    .join("");
+}
+
 function createId() {
   if (window.crypto && typeof window.crypto.randomUUID === "function") {
     return window.crypto.randomUUID();
@@ -162,6 +192,7 @@ function renderExpenses() {
       return `
         <tr>
           <td>${escapeHtml(expense.description)}</td>
+          <td><span class="category-pill">${escapeHtml(expense.category)}</span></td>
           <td>${date}</td>
           <td class="amount-cell">${formatCurrency(expense.amount)}</td>
           <td class="action-cell">
@@ -188,6 +219,33 @@ function renderTotals() {
   grandTotal.textContent = formatCurrency(sumExpenses(expenses));
   yearTotal.textContent = formatCurrency(sumExpenses(yearlyExpenses));
   monthTotal.textContent = formatCurrency(sumExpenses(monthlyExpenses));
+  renderCategoryTotals(monthlyExpenses);
+}
+
+function renderCategoryTotals(items) {
+  const totals = categories
+    .map((category) => ({
+      category,
+      total: sumExpenses(items.filter((expense) => expense.category === category)),
+    }))
+    .filter((item) => item.total > 0);
+
+  if (totals.length === 0) {
+    categoryTotals.innerHTML = '<p class="category-empty">No spending in the selected month.</p>';
+    return;
+  }
+
+  categoryTotals.innerHTML = totals
+    .sort((a, b) => b.total - a.total)
+    .map((item) => {
+      return `
+        <div class="category-total-row">
+          <span>${escapeHtml(item.category)}</span>
+          <strong>${formatCurrency(item.total)}</strong>
+        </div>
+      `;
+    })
+    .join("");
 }
 
 function render() {
@@ -208,6 +266,7 @@ function setDefaultDate() {
 function getFormExpense() {
   const amount = Number(amountInput.value);
   const description = descriptionInput.value.trim();
+  const category = normalizeCategory(categoryInput.value);
   const date = dateInput.value;
 
   if (!Number.isFinite(amount) || amount <= 0) {
@@ -216,6 +275,10 @@ function getFormExpense() {
 
   if (!description) {
     return { error: "Enter a short description." };
+  }
+
+  if (!category) {
+    return { error: "Choose a category." };
   }
 
   if (!isValidDateString(date)) {
@@ -227,6 +290,7 @@ function getFormExpense() {
       id: createId(),
       amount: Math.round(amount * 100) / 100,
       description,
+      category,
       date,
     },
   };
@@ -293,4 +357,5 @@ monthFilter.addEventListener("change", renderTotals);
 yearFilter.addEventListener("change", renderTotals);
 
 setDefaultDate();
+renderCategoryOptions();
 render();

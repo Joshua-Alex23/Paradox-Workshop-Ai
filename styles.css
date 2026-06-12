@@ -84,7 +84,8 @@ h2 {
 .section-heading p,
 .summary-card span,
 .metric-row span,
-.empty-state span {
+.empty-state span,
+.category-empty {
   color: var(--muted);
 }
 
@@ -242,6 +243,40 @@ button:hover {
   overflow-wrap: anywhere;
 }
 
+.category-summary {
+  margin-top: 22px;
+  padding-top: 18px;
+  border-top: 1px solid var(--border);
+}
+
+.category-summary h3 {
+  margin: 0 0 12px;
+  font-size: 0.95rem;
+  letter-spacing: 0;
+}
+
+.category-total-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 11px 0;
+  border-bottom: 1px solid rgba(49, 59, 69, 0.65);
+}
+
+.category-total-row span,
+.category-total-row strong {
+  overflow-wrap: anywhere;
+}
+
+.category-total-row strong {
+  color: var(--accent);
+}
+
+.category-empty {
+  margin: 0;
+}
+
 .expense-list-panel {
   margin-top: 18px;
 }
@@ -261,7 +296,7 @@ button:hover {
 table {
   width: 100%;
   border-collapse: collapse;
-  min-width: 640px;
+  min-width: 760px;
 }
 
 th,
@@ -292,6 +327,19 @@ td.amount-cell {
   color: var(--accent);
   text-align: right;
   font-weight: 900;
+}
+
+.category-pill {
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
+  padding: 0 10px;
+  color: #d7e0e6;
+  background: #222b32;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  font-size: 0.86rem;
+  font-weight: 800;
 }
 
 td.action-cell {

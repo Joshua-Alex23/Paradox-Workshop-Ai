@@ -24,7 +24,7 @@
         <form class="expense-form" id="expenseForm" novalidate>
           <div class="section-heading">
             <h2>Add Expense</h2>
-            <p>Amount, description, and date are required.</p>
+            <p>Amount, category, description, and date are required.</p>
           </div>
 
           <label for="amount">Amount</label>
@@ -35,6 +35,9 @@
 
           <label for="description">Description</label>
           <input id="description" name="description" type="text" maxlength="80" placeholder="Groceries, rent, taxi..." required>
+
+          <label for="category">Category</label>
+          <select id="category" name="category" required></select>
 
           <label for="date">Date</label>
           <input id="date" name="date" type="date" required>
@@ -67,6 +70,11 @@
               <strong id="yearTotal">₹0.00</strong>
             </div>
           </div>
+
+          <div class="category-summary" aria-labelledby="category-title">
+            <h3 id="category-title">Category totals</h3>
+            <div id="categoryTotals"></div>
+          </div>
         </section>
       </section>
 
@@ -84,6 +92,7 @@
             <thead>
               <tr>
                 <th scope="col">Description</th>
+                <th scope="col">Category</th>
                 <th scope="col">Date</th>
                 <th scope="col" class="amount-column">Amount</th>
                 <th scope="col" class="action-column">Action</th>
